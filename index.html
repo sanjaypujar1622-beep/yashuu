@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A birthday surprise</title>
+<meta name="claude:search" content="An interactive birthday greeting. Shoot a heart with a bow, blow out cake candles, pop balloons, flip through memories and read a letter. Pink and night-sky colors with confetti.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&family=Kalam&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--ink:#fff;--sun:#ffb347;--rose:#e8385a}
+*{box-sizing:inherit}html,body{height:100%}
+body{margin:0;font-family:'Baloo 2',system-ui,sans-serif;color:var(--ink);background:linear-gradient(#1d2160,#4a2258 60%,#8d2b45) fixed #1d2160;text-align:center}
+body.light{background:#fdeeee;color:#5a1730}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;max-width:460px;margin:auto}
+h1{font-size:clamp(2.2rem,11vw,3.4rem);line-height:1.05;margin:0}h2{margin:0}p{margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:99px;padding:12px 30px;background:var(--sun);color:#3a1430;font-weight:800}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.bare{background:none;padding:0;color:inherit}
+#target{font-size:6rem;transition:transform .5s,opacity .5s}
+#bow{font-size:4rem;touch-action:none;user-select:none}
+.cake{font-size:8rem;line-height:1}.flames{font-size:2rem;letter-spacing:12px;margin-bottom:-24px}
+.balloon{font-size:4.5rem}
+.note{width:100%;border:2px solid var(--sun);border-radius:14px;padding:10px}
+.photo{width:min(100%,300px);aspect-ratio:4/5;background:#fff;color:#5a1730;padding:12px;border-radius:6px;transform:rotate(-2deg);display:flex;flex-direction:column;gap:8px}
+.photo div{flex:1;display:grid;place-items:center;font-size:6rem;background:#ffd9df center/cover}
+.letter{background:#fff4dc;color:#4b2a20;font-family:Kalam,cursive;text-align:left;padding:24px;border-radius:8px;min-height:260px;width:100%;font-size:1.15rem;white-space:pre-wrap}
+i.c{position:fixed;top:-20px;width:8px;height:12px;pointer-events:none;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){i.c{display:none}}
+.bl{animation:pop .5s backwards;transform-box:fill-box;transform-origin:center}@keyframes pop{from{transform:scale(0)}}
+.word{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.foil{padding:4px 14px;border-radius:40% 40% 46% 46%;font-size:2.4rem;background:linear-gradient(135deg,#ffe3ea,#c98aa0 55%,#f6c9d6);color:#6d2443;animation:bob 2s ease-in-out infinite alternate}@keyframes bob{to{translate:0 -10px}}
+@media(prefers-reduced-motion:reduce){.bl,.foil{animation:none}}
+.fl{transform-box:fill-box;transform-origin:bottom;animation:flick .4s ease-in-out infinite alternate}@keyframes flick{to{transform:scale(.8,1.15) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.fl{animation:none}}
+</style></head><body><main id="app"></main>
+<script>
+// ===== CHANGE THESE =====
+const PIN="1812", GREETING="Hello my girll";
+const NAME="Yashumaa", FROM="Sanjuu";
+const REASONS=["You are mine","You just brighten my life","Luv you more","My gurl is cutiee","Miss u everyday"];
+const LETTER="Dear "+NAME+",\n\nI keep thinking about how lucky I got with you. You have seen me at my worst and still stayed, and I don’t thank you nearly enough for that ♡\nThis year, I hope life is gentle with you...\n\nWith all my love,\n"+FROM;
+// ========================
+const app=document.getElementById('app'),$=s=>app.querySelector(s);
+function show(html,light){document.body.className=light?'light':'';app.innerHTML=html;scrollTo(0,0)}
+function confetti(n=90){const col=['#ffb347','#ff6f91','#7ee0d0','#fff','#b69cff'];for(let i=0;i<n;i++){const c=document.createElement('i');c.className='c';c.style.cssText=`left:${Math.random()*100}%;background:${col[i%5]};animation-delay:${Math.random()}s`;document.body.append(c);setTimeout(()=>c.remove(),4500)}}
+function next(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;app.append(b)}
+
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function tree(){let h='';const col=['#e8385a','#f27a95','#f8b4c4','#c92a55'];
+ for(let i=0;i<170;i++){const t=rnd(0,6.283),r=Math.sqrt(Math.random());const x=150+r*8*16*Math.sin(t)**3,y=110-r*7.6*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+ h+=`<text class="bl" x="${x}" y="${y}" fill="${col[i%4]}" font-size="${rnd(12,24)}" text-anchor="middle" style="animation-delay:${rnd(0,1.6)}s">${i%3?'♥':'✿'}</text>`}
+ return `<svg viewBox="0 0 300 330" width="100%" role="img" aria-label="A tree of hearts"><path d="M145 330Q153 240 148 130M150 220L105 150M151 200L200 135" stroke="#6b2b2b" stroke-width="7" fill="none" stroke-linecap="round"/>${h}</svg>`}
+function start(){
+ show(`<p>A little something for you, ${NAME}</p><div id="target">🌸❤️🌸</div><button class="bare" id="bow" aria-label="Pull down and release to shoot">🏹</button><p>Pull down and release</p>`,true);
+ $('#target').style.fontSize='3.5rem';
+ const bow=$('#bow');let y=null,done=false;
+ function shoot(){if(done)return;done=true;const t=$('#target');t.style.transform='scale(4)';t.style.opacity=0;petals(130);setTimeout(bloom,900)}
+ bow.onpointerdown=e=>{y=e.clientY;bow.setPointerCapture(e.pointerId)};
+ bow.onpointermove=e=>{if(y!==null)bow.style.transform=`translateY(${Math.max(0,Math.min(80,e.clientY-y))}px) rotate(-45deg)`};
+ bow.onpointerup=()=>{y=null;shoot()};bow.onclick=shoot;
+}
+function petals(n){confetti(n);document.querySelectorAll('i.c').forEach(c=>{c.style.borderRadius='80% 0';c.style.background=Math.random()<.5?'#e8849c':'#c92a55';c.style.width=c.style.height='14px'})}
+function bloom(){show(tree()+`<p>It’s officially your day</p><h1>${GREETING},<br>${NAME}</h1><p>Here’s to a year that blooms</p>`,true);next('Continue',cake)}
+function cake(){
+ let c='';[95,123,150,177,205].forEach((x,i)=>{c+=`<g class="candle" role="button" tabindex="0" aria-label="Blow out candle ${i+1}" style="cursor:pointer"><rect x="${x-13}" y="20" width="26" height="75" fill="transparent"/><rect x="${x-4}" y="55" width="8" height="40" rx="3" fill="${i%2?'#7ee0d0':'#ffb347'}"/><ellipse class="fl" cx="${x}" cy="43" rx="6" ry="11" fill="#ffd34d" style="animation-delay:${i*.13}s"/></g>`});
+ let tiers='';[[75,95,150],[50,145,200],[25,195,250]].forEach(([x,y,w])=>{tiers+=`<rect x="${x}" y="${y}" width="${w}" height="50" rx="8" fill="#f4a6b8"/><path d="M${x} ${y+10}q0-10 10-10h${w-20}q10 0 10 10${`q-${w/16} 22 -${w/8} 0`.repeat(8)}z" fill="#fff4ea"/>`});
+ show(`<h2>Make a wish</h2><svg viewBox="0 0 300 260" width="100%">${tiers}${c}<rect x="10" y="245" width="280" height="10" rx="5" fill="#d9a066"/></svg><p>Make a wish, then tap each candle to blow it out</p>`);
+ let left=5;app.querySelectorAll('.candle').forEach(g=>{const out=()=>{const f=g.querySelector('.fl');if(f.style.display==='none')return;f.style.display='none';if(!--left){$('h2').textContent='May your wish come true ✨';confetti();next('Continue',names)}};g.onclick=out;g.onkeydown=e=>{if(e.key==='Enter')out()}});
+}
+function names(){
+ show(`<h2>Your name, in balloons</h2><p>${GREETING}, this year looks good on you</p><div class="word"></div><div style="font-size:4rem">🧸</div><p>Tap the balloons to bop them</p>`,true);
+ [...NAME.toUpperCase()].forEach((l,i)=>{const b=document.createElement('button');b.className='foil';b.textContent=l;b.style.animationDelay=i*.15+'s';
+  b.onclick=()=>b.animate([{transform:'translateY(-35px) rotate(15deg)'},{transform:'none'}],600);$('.word').append(b)});
+ next('Continue',balloons);
+}
+function balloons(){
+ show(`<h2>Five reasons you’re loved</h2><div id="row"></div><div class="note">Pop a balloon to read what’s inside</div><div id="got"></div>`,true);
+ let left=REASONS.length;
+ REASONS.forEach((r,i)=>{const b=document.createElement('button');b.className='bare balloon';b.textContent='🎈';b.setAttribute('aria-label','Pop balloon '+(i+1));b.style.filter=`hue-rotate(${i*65}deg)`;b.style.fontSize='3.4rem';
+  b.onclick=()=>{b.style.visibility='hidden';$('.note').textContent=r;$('#got').textContent+=' 💌';confetti(25);if(!--left)next('Continue',envelope)};$('#row').append(b)});
+}
+function envelope(){show(`<h2>A letter for you</h2><button class="bare" style="font-size:9rem" aria-label="Open the letter">💌</button><p>Tap to open</p>`,true);$('button').onclick=letter}
+function letter(){
+ show(`<div class="letter"></div>`,true);const box=$('.letter');let n=0;const t=[...LETTER];
+ const timer=setInterval(()=>{if(!box.isConnected)return clearInterval(timer);box.textContent+=t[n++];if(n>=t.length){clearInterval(timer);next('Continue',thread)}},40);
+}
+function thread(){
+ show(`<h2>From ${FROM}, by hand</h2><svg viewBox="0 0 200 200" width="260"><circle cx="100" cy="100" r="92" fill="#f6e7cf" stroke="#b9854f" stroke-width="9"/><path id="st" fill="none" stroke="#c92a55" stroke-width="3" stroke-linejoin="round"/></svg><p>Watch it sew, tap to sew again</p>`);
+ let d='';for(let i=0;i<=420;i++){const t=i*.23,r=4.6*Math.sqrt(i/420);d+=(i?'L':'M')+(100+r*16*Math.sin(t)**3)+' '+(95-r*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)))}
+ const p=$('#st');p.setAttribute('d',d);const len=p.getTotalLength();p.style.strokeDasharray=len;
+ const sew=()=>p.animate([{strokeDashoffset:len},{strokeDashoffset:0}],5000);sew();$('svg').onclick=sew;next('Continue',flowers);
+}
+function flowers(){
+ show(`<h2>Flowers, for you</h2><button class="bare" style="font-size:9rem" aria-label="Shake the bouquet">💐</button><p>Tap to shake loose the petals</p>`);
+ $('button').onclick=function(){this.animate([{transform:'rotate(-12deg)'},{transform:'rotate(12deg)'},{transform:'none'}],500);petals(40)};
+ next('One last thing',finale);
+}
+function finale(){
+ let stars='';for(let i=0;i<260;i++){const k=i/260,t=k*12+(i%2)*3.14,r=k*140;stars+=`<circle cx="${r*Math.cos(t)+rnd(-5,5)}" cy="${r*.45*Math.sin(t)+rnd(-5,5)}" r="${rnd(.8,2.6)}" fill="#ffd34d"/>`}
+ show(`<h1 style="color:#ffd34d">${NAME}</h1><svg viewBox="-150 -75 300 150" width="100%">${stars}</svg><h2>${GREETING}</h2><p>With love, ${FROM}</p>`);
+ confetti(150);next('Watch again',start);
+}
+function lock(){
+ show(`<div style="font-size:5rem">🔒</div><h2>Enter the PIN to open your gift</h2><input type="password" inputmode="numeric" maxlength="${PIN.length}" aria-label="PIN" style="font:inherit;font-size:2rem;text-align:center;width:180px;border:2px solid var(--rose);border-radius:14px;letter-spacing:8px"><p role="status"></p>`,true);
+ const box=$('input'),open=()=>{if(box.value===PIN)return start();$('[role=status]').textContent='That’s not it, try again';box.value=''};
+ box.onkeydown=e=>{if(e.key==='Enter')open()};box.oninput=()=>{if(box.value.length===PIN.length)open()};
+ next('Open',open);
+}
+lock();
+</script></body></html>
